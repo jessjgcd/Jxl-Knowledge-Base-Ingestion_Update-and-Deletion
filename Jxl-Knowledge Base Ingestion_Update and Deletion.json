@@ -1,0 +1,481 @@
+{
+  "name": "Knowledge Base Ingestion/Update and Deletion",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2144,
+        768
+      ],
+      "id": "8c586f02-d0dc-4ed5-8eca-15b15a3d562a",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "Rk995oocuF1wuqHa",
+          "name": "Nexacore"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+          "mode": "list",
+          "cachedResultName": "Nexacore",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        544
+      ],
+      "id": "aa9e10fc-2e1b-440f-aaa0-2861ada0817e",
+      "name": "Upload New Data",
+      "executeOnce": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yxEOvMIZJc6V7VDU",
+          "name": "April 28"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.file_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1728,
+        896
+      ],
+      "id": "c595eca0-9b7e-4292-94f3-536ab317088e",
+      "name": "Google Drive Data1",
+      "executeOnce": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yxEOvMIZJc6V7VDU",
+          "name": "April 28"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "nexacore_knowledge_base",
+        "filterType": "string",
+        "filterString": "=metadata->>file_id=eq.{{ $('File Updated/Deleted').item.json.id }}"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        896
+      ],
+      "id": "3e7b6d67-fe6f-4d75-a3ad-542043767d69",
+      "name": "Update Row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "RgNVhaaKVFKt46XA",
+          "name": "Supabase nexacore"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "nexacore_knowledge_base",
+        "filterType": "string",
+        "filterString": "=metadata->>file_id=eq.{{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        752
+      ],
+      "id": "f0e42d2b-b8c3-4390-88ba-ceddb44e9014",
+      "name": "Delete a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "RgNVhaaKVFKt46XA",
+          "name": "Supabase nexacore"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9ab1a46e-21dc-4cce-af7d-932d3422c35b",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "DELETE_",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1168,
+        880
+      ],
+      "id": "ac2ac572-651e-433a-af09-6f74e3fd0485",
+      "name": "If File Contains DELETE_"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1_niBtLSuDGe_gWOysEraGefKcedyyaQi",
+          "mode": "list",
+          "cachedResultName": "Nexacore",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1_niBtLSuDGe_gWOysEraGefKcedyyaQi"
+        },
+        "event": "fileUpdated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        944,
+        880
+      ],
+      "id": "22864bca-0bfc-42ed-b900-0260d0d89575",
+      "name": "File Updated/Deleted",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yxEOvMIZJc6V7VDU",
+          "name": "April 28"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c4040b8-5274-49d4-8327-6d418766f374",
+              "name": "file_id",
+              "value": "={{ $json.metadata.file_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        896
+      ],
+      "id": "a850adb6-e30b-43ae-85c3-cd16747d31af",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c4040b8-5274-49d4-8327-6d418766f374",
+              "name": "file_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        544
+      ],
+      "id": "b6161a21-a2fb-4bef-af99-82561e91f0b3",
+      "name": "set node"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.file_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1712,
+        544
+      ],
+      "id": "0d2b52ec-fc9e-447f-9943-bbba1fe4f328",
+      "name": "Google Drive Data2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yxEOvMIZJc6V7VDU",
+          "name": "April 28"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "nexacore_knowledge_base",
+          "mode": "list"
+        },
+        "options": {
+          "queryName": "content"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        2160,
+        544
+      ],
+      "id": "3f0a9145-148a-46b2-87ae-c89ee9074761",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "RgNVhaaKVFKt46XA",
+          "name": "Supabase nexacore"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "={{ $json.file_id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2288,
+        688
+      ],
+      "id": "6228cfa2-cc81-43dc-9b10-3169db944098",
+      "name": "Default Data Loader1"
+    },
+    {
+      "parameters": {
+        "chunkSize": 1500,
+        "chunkOverlap": 150,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2448,
+        816
+      ],
+      "id": "350a3f41-2d80-4609-8041-043d0993743e",
+      "name": "Recursive Character Text Splitter1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload New Data": {
+      "main": [
+        [
+          {
+            "node": "set node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Data1": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Row": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If File Contains DELETE_": {
+      "main": [
+        [
+          {
+            "node": "Delete a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File Updated/Deleted": {
+      "main": [
+        [
+          {
+            "node": "If File Contains DELETE_",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Google Drive Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set node": {
+      "main": [
+        [
+          {
+            "node": "Google Drive Data2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Data2": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter1": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader1",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1f4acf35-a4d3-458b-aee5-95bba86181cb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_INSTANCE_ID"
+
+  },
+  "id": "rzIQZrRIIv4DKANy",
+  "tags": []
+}
